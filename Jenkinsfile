@@ -37,7 +37,7 @@ pipeline {
                         if exist build.log (
                             findstr /C:"ERROR" /C:"BUILD FAILURE" /C:"Exception" build.log > failure-reason.txt || echo "No errors found in build log" > failure-reason.txt
                         ) else (
-                            echo No build log found > failure-reason.txt
+                            echo "No build log found" > failure-reason.txt
                         )
                     '''
                 }
@@ -58,14 +58,14 @@ pipeline {
                     bat '''
                         echo === JAR COMPARISON === > jar-comparison.txt
                         echo -- Current jar -- >> jar-comparison.txt
-                        if exist target/demo-app.jar (
-                            dir target/demo-app.jar >> jar-comparison.txt
+                        if exist target\demo-app.jar (
+                            dir target\demo-app.jar >> jar-comparison.txt
                         ) else (
                             echo Current jar not found >> jar-comparison.txt
                         )
                         echo -- Previous jar -- >> jar-comparison.txt
-                        if exist previous-jar/*.jar (
-                            for %%f in (previous-jar/*.jar) do (
+                        if exist previous-jar\*.jar (
+                            for %%f in (previous-jar\*.jar) do (
                                 echo %%f >> jar-comparison.txt
                                 fc /b "target/demo-app.jar" "%%f" > nul
                                 if errorlevel 1 (
@@ -131,7 +131,7 @@ ${jarComp}
                     body: body,
                     to: "${env.RECIPIENT_EMAIL}",
                     attachLog: (status == 'FAILURE')
-                )
+                }
             }
         }
 
