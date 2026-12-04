@@ -15,13 +15,13 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat 'mvn clean package | tee build.log'
+                bat 'mvn clean package > build.log 2>&1'
             }
             post {
                 always {
                     bat '''
                         if exist build.log (
-                            findstr /C:"ERROR" /C:"BUILD FAILURE" /C:"Exception" build.log | head -50 > failure-reason.txt
+                            findstr /C:"ERROR" /C:"BUILD FAILURE" /C:"Exception" build.log > failure-reason.txt
                         ) else (
                             echo No build log found > failure-reason.txt
                         )
@@ -42,10 +42,10 @@ pipeline {
                     bat '''
                         echo === JAR COMPARISON === > jar-comparison.txt
                         echo -- Current jar -- >> jar-comparison.txt
-                        dir target\demo-app.jar >> jar-comparison.txt
+                        dir target/demo-app.jar >> jar-comparison.txt
                         echo -- Previous jar -- >> jar-comparison.txt
-                        if exist previous-jar\*.jar (
-                            for %%f in (previous-jar\*.jar) do (
+                        if exist previous-jar/*.jar (
+                            for %%f in (previous-jar/*.jar) do (
                                 echo %%f >> jar-comparison.txt
                                 fc /b "target/demo-app.jar" "%%f" > nul
                                 if errorlevel 1 (
