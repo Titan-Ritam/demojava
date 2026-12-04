@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        JAR_FILE = 'target\demo-app.jar'
+        JAR_FILE = 'target/demo-app.jar'
         RECIPIENT_EMAIL = 'your-email@example.com'
     }
 
@@ -42,12 +42,12 @@ pipeline {
                     bat '''
                         echo === JAR COMPARISON === > jar-comparison.txt
                         echo -- Current jar -- >> jar-comparison.txt
-                        dir %JAR_FILE% >> jar-comparison.txt
+                        dir target\demo-app.jar >> jar-comparison.txt
                         echo -- Previous jar -- >> jar-comparison.txt
                         if exist previous-jar\*.jar (
                             for %%f in (previous-jar\*.jar) do (
                                 echo %%f >> jar-comparison.txt
-                                fc /b "%JAR_FILE%" "%%f" > nul
+                                fc /b "target/demo-app.jar" "%%f" > nul
                                 if errorlevel 1 (
                                     echo Result: JARS DIFFER >> jar-comparison.txt
                                 ) else (
@@ -97,7 +97,7 @@ ${jarComp}
         }
 
         success {
-            archiveArtifacts artifacts: 'target\*.jar', fingerprint: true
+            archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
         }
     }
 }
