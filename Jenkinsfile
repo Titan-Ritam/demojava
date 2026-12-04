@@ -15,7 +15,11 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat 'mvn clean package > build.log 2>&1'
+                script {
+                    // Check if Maven is available
+                    bat 'where mvn >nul 2>&1 || (echo "ERROR: Maven is not installed or not in PATH" > build.log && exit 1)'
+                    bat 'mvn clean package > build.log 2>&1 || (echo "Maven build failed!" > build.log && exit 1)'
+                }
             }
             post {
                 always {
@@ -42,10 +46,10 @@ pipeline {
                     bat '''
                         echo === JAR COMPARISON === > jar-comparison.txt
                         echo -- Current jar -- >> jar-comparison.txt
-                        dir target/demo-app.jar >> jar-comparison.txt
+                        dir target\demo-app.jar >> jar-comparison.txt
                         echo -- Previous jar -- >> jar-comparison.txt
-                        if exist previous-jar/*.jar (
-                            for %%f in (previous-jar/*.jar) do (
+                        if exist previous-jar\*.jar (
+                            for %%f in (previous-jar\*.jar) do (
                                 echo %%f >> jar-comparison.txt
                                 fc /b "target/demo-app.jar" "%%f" > nul
                                 if errorlevel 1 (
