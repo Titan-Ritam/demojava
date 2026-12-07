@@ -1,6 +1,6 @@
 // Jenkinsfile - builds the project and creates a PDF build report after EVERY build
 // (success or failure). Works on Jenkins running on Windows, with no extra plugins.
-// The PDF is made with Microsoft Edge in headless mode, which ships with Windows 10/11.
+// The PDF is made with Google Chrome in headless mode.
 
 pipeline {
     agent any
@@ -12,7 +12,8 @@ pipeline {
     environment {
         // Folder OUTSIDE the workspace that remembers the last good jar between builds
         STATE_DIR = "C:\\jenkins-state\\${JOB_NAME}"
-        EDGE      = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+        // Chrome is used for the PDF: Edge refuses to run under the SYSTEM account Jenkins uses
+        BROWSER   = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
     }
 
     stages {
@@ -135,9 +136,8 @@ ${errorText ? '<h3>Error details</h3><pre>' + esc(errorText) + '</pre>' : ''}
 
     def pdf = "build-report-${env.BUILD_NUMBER}.pdf"
     bat(returnStatus: true, script: """
-        if not exist "%EDGE%" set "EDGE=C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"
-        "%EDGE%" --headless --disable-gpu --no-pdf-header-footer ^
-          --user-data-dir="%WORKSPACE%\\.edge-profile" ^
+        "%BROWSER%" --headless --disable-gpu --no-sandbox --no-pdf-header-footer ^
+          --user-data-dir="%WORKSPACE%\\.chrome-profile" ^
           --print-to-pdf="%WORKSPACE%\\${pdf}" "%WORKSPACE%\\build-report.html"
         if not exist "%STATE_DIR%\\reports" mkdir "%STATE_DIR%\\reports"
         copy /Y "%WORKSPACE%\\${pdf}" "%STATE_DIR%\\reports\\" >nul
