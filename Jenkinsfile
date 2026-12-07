@@ -51,7 +51,7 @@ pipeline {
                 // Email the PDF after every build (success or failure).
                 // Needs the "Email Extension" plugin + SMTP set up in Manage Jenkins > System.
                 emailext(
-                    to: 'mondalritam038@gmail.com',
+                    to: 'mondalritam038@gmail.com, saratdar92@gmail.com',
                     subject: "[${currentBuild.currentResult}] ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                     mimeType: 'text/html',
                     body: """<p>Build <b>${env.JOB_NAME} #${env.BUILD_NUMBER}</b> finished with status
