@@ -55,7 +55,7 @@ pipeline {
 
                 // Email the PDF after every build (success or failure).
                 emailext(
-                    to: 'mondalritam038@gmail.com, saratdar92@gmail.com',
+                    to: 'mondalritam038@gmail.com, saratdar92@gmail.com, akashraks@gmail.com',
                     subject: "[${currentBuild.currentResult}] Release Details Report - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                     mimeType: 'text/html',
                     body: """<p>Build <b>${env.JOB_NAME} #${env.BUILD_NUMBER}</b> finished with status
